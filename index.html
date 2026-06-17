@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Review — Vishal Shah</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface2: #F4F3F0;
+    --border: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text-secondary: #6B6B67;
+    --text-tertiary: #9B9B96;
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --amber: #BA7517;
+    --amber-bg: #FAEEDA;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --accent: #3C3489;
+    --accent-bg: #EEEDFE;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+  }
+  .brand-mark svg { width: 14px; height: 14px; fill: white; }
+  .brand-name { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .brand-by { font-size: 12px; color: var(--text-tertiary); margin-left: 2px; }
+
+  /* Layout */
+  .main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+  .panel-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 1rem; }
+
+  /* Full-width sections */
+  .full-width { grid-column: 1 / -1; }
+
+  /* Inputs */
+  .input-group { margin-bottom: 1rem; }
+  .input-group:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; }
+  textarea {
+    width: 100%; font-family: inherit; font-size: 13px; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--bg); color: var(--text); resize: vertical;
+    line-height: 1.5; transition: border-color 0.15s;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: var(--text-tertiary); }
+
+  /* PDF upload */
+  .upload-zone {
+    border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm);
+    padding: 16px; text-align: center; cursor: pointer;
+    background: var(--bg); transition: all 0.15s; margin-bottom: 8px;
+  }
+  .upload-zone:hover, .upload-zone.drag-over { border-color: var(--accent); background: var(--accent-bg); }
+  .upload-zone input { display: none; }
+  .upload-icon { font-size: 20px; margin-bottom: 4px; }
+  .upload-label { font-size: 12px; color: var(--text-secondary); }
+  .upload-label strong { color: var(--accent); }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-bg); color: var(--accent);
+    border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .file-chip button { background: none; border: none; cursor: pointer; color: var(--accent); font-size: 14px; line-height: 1; padding: 0; }
+  .or-divider { text-align: center; font-size: 11px; color: var(--text-tertiary); margin: 8px 0; }
+
+  /* Criteria */
+  .criteria-list { display: flex; flex-direction: column; gap: 8px; }
+  .criterion-row {
+    display: grid; grid-template-columns: 1fr 90px 30px;
+    align-items: center; gap: 8px;
+    background: var(--surface2); border-radius: var(--radius-sm); padding: 8px 10px;
+  }
+  .criterion-name { font-size: 12px; color: var(--text); font-weight: 500; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+  .weight-val { font-size: 12px; font-weight: 600; color: var(--accent); text-align: right; }
+
+  /* Run button */
+  .run-btn {
+    width: 100%; padding: 12px; border-radius: var(--radius);
+    background: var(--accent); color: white; border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: -0.01em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .run-btn:hover { opacity: 0.9; }
+  .run-btn:active { transform: scale(0.99); }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Loading */
+  .loading-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 1rem; display: none; }
+  .loading-bar.visible { display: block; }
+  .loading-fill { height: 100%; background: var(--accent); border-radius: 2px; animation: load 2.5s ease-in-out infinite; }
+  @keyframes load { 0% { width: 0%; margin-left: 0; } 50% { width: 70%; } 100% { width: 0%; margin-left: 100%; } }
+  .loading-msg { font-size: 12px; color: var(--text-tertiary); margin-top: 6px; text-align: center; display: none; }
+  .loading-msg.visible { display: block; }
+
+  /* Results */
+  .results-panel { display: none; }
+  .results-panel.visible { display: block; }
+
+  /* Score hero */
+  .score-hero {
+    display: flex; align-items: center; gap: 1.5rem;
+    padding: 1.25rem; background: var(--surface2); border-radius: var(--radius);
+    margin-bottom: 1.25rem;
+  }
+  .score-big { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .score-meta { flex: 1; }
+  .score-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .verdict-badge {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+  }
+  .score-track { height: 5px; background: var(--border); border-radius: 3px; margin-top: 10px; }
+  .score-fill { height: 5px; border-radius: 3px; transition: width 0.8s ease; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+  .tab-btn {
+    padding: 8px 16px; font-size: 13px; font-weight: 500; border: none; background: none;
+    cursor: pointer; color: var(--text-tertiary); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; transition: color 0.15s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Criterion card */
+  .cr-card { margin-bottom: 10px; padding: 12px 14px; background: var(--surface2); border-radius: var(--radius-sm); }
+  .cr-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .cr-name { font-size: 13px; font-weight: 600; }
+  .cr-score { font-size: 13px; font-weight: 700; }
+  .cr-track { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 8px; }
+  .cr-fill { height: 3px; border-radius: 2px; }
+  .cr-note { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+  /* Flags */
+  .flag-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 14px; background: var(--red-bg);
+    border-left: 2px solid var(--red); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin-bottom: 8px; font-size: 13px; color: var(--text); line-height: 1.5;
+  }
+  .flag-icon { color: var(--red); font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+
+  /* Questions */
+  .q-list { counter-reset: q; list-style: none; }
+  .q-item {
+    counter-increment: q; display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 14px; background: var(--surface2);
+    border-radius: var(--radius-sm); margin-bottom: 8px;
+    font-size: 13px; line-height: 1.55;
+  }
+  .q-item::before {
+    content: counter(q); font-size: 10px; font-weight: 700;
+    color: var(--accent); background: var(--accent-bg);
+    border-radius: 50%; width: 18px; height: 18px; min-width: 18px;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+
+  /* Error */
+  .error-box { padding: 10px 14px; background: var(--red-bg); border-radius: var(--radius-sm); font-size: 13px; color: var(--red); margin-top: 1rem; display: none; }
+  .error-box.visible { display: block; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--text-tertiary); }
+
+  @media (max-width: 640px) {
+    .main { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
+    .score-big { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm0 4h8v2H2zm0 4h10v2H2z"/></svg>
+    </div>
+    <span class="brand-name">Resume Review</span>
+    <span class="brand-by">by Vishal Shah</span>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Left column: inputs -->
+  <div style="display:flex; flex-direction:column; gap:1.25rem;">
+
+    <div class="panel">
+      <div class="panel-title">Job description</div>
+      <div class="input-group" style="margin-bottom:0;">
+        <textarea id="jd" rows="6" placeholder="Paste the job description here..."></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Resume</div>
+
+      <div id="resume-upload-zone" class="upload-zone" onclick="document.getElementById('resume-file').click()" ondragover="handleDrag(event,'resume')" ondrop="handleDrop(event,'resume')" ondragleave="removeDrag('resume')">
+        <input type="file" id="resume-file" accept=".pdf" onchange="handleFile(event,'resume')">
+        <div class="upload-icon">📄</div>
+        <div class="upload-label"><strong>Click to upload</strong> or drag & drop a PDF</div>
+      </div>
+      <div id="resume-chip" style="display:none;"></div>
+
+      <div class="or-divider">— or paste text —</div>
+      <div class="input-group" style="margin-bottom:0;">
+        <textarea id="resume-text" rows="5" placeholder="Paste resume text here..."></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">LinkedIn profile</div>
+      <div class="input-group" style="margin-bottom:0;">
+
+        <div id="li-upload-zone" class="upload-zone" onclick="document.getElementById('li-file').click()" ondragover="handleDrag(event,'li')" ondrop="handleDrop(event,'li')" ondragleave="removeDrag('li')">
+          <input type="file" id="li-file" accept=".pdf" onchange="handleFile(event,'li')">
+          <div class="upload-icon">🔗</div>
+          <div class="upload-label"><strong>Upload LinkedIn PDF</strong> (save profile as PDF)</div>
+        </div>
+        <div id="li-chip" style="display:none;"></div>
+        <div class="or-divider">— or paste text —</div>
+        <textarea id="linkedin-text" rows="3" placeholder="Paste LinkedIn summary, experience, or any scraped text..."></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right column: criteria + run -->
+  <div style="display:flex; flex-direction:column; gap:1.25rem;">
+
+    <div class="panel">
+      <div class="panel-title">Evaluation criteria <span style="font-weight:400; text-transform:none; letter-spacing:0; font-size:10px; color:var(--text-tertiary);">— set importance 1–10</span></div>
+      <div class="criteria-list" id="criteria-list"></div>
+    </div>
+
+    <button class="run-btn" id="run-btn" onclick="runReview()">Analyse candidate →</button>
+
+    <div class="loading-bar" id="loading-bar"><div class="loading-fill"></div></div>
+    <div class="loading-msg" id="loading-msg">Cross-referencing inputs...</div>
+    <div class="error-box" id="error-box"></div>
+
+    <!-- Results -->
+    <div class="results-panel" id="results">
+      <div class="panel">
+        <div class="score-hero">
+          <div class="score-big" id="score-big">—</div>
+          <div class="score-meta">
+            <div class="score-label">Overall fit score / 10</div>
+            <div class="verdict-badge" id="verdict-badge"></div>
+            <div class="score-track"><div class="score-fill" id="score-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'scorecard')">Scorecard</button>
+          <button class="tab-btn" onclick="switchTab(event,'flags')">Red flags</button>
+          <button class="tab-btn" onclick="switchTab(event,'questions')">Questions</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-scorecard"></div>
+        <div class="tab-panel" id="tab-flags"></div>
+        <div class="tab-panel" id="tab-questions"></div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="footer">Resume Review · Built for TresVista PDT</footer>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const CRITERIA = [
+  { name: "Functional expertise", weight: 5 },
+  { name: "Leadership evidence", weight: 5 },
+  { name: "PE / Alts context", weight: 4 },
+  { name: "Delivery & execution", weight: 5 },
+  { name: "AI & tooling mindset", weight: 4 },
+  { name: "Communication quality", weight: 3 },
+  { name: "Career trajectory", weight: 4 },
+  { name: "Culture signal", weight: 3 },
+];
+
+const pdfData = { resume: null, li: null };
+
+function buildCriteria() {
+  const list = document.getElementById('criteria-list');
+  CRITERIA.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'criterion-row';
+    row.innerHTML = `
+      <span class="criterion-name">${c.name}</span>
+      <input type="range" min="1" max="10" value="${c.weight}" step="1" id="w${i}" oninput="document.getElementById('wv${i}').textContent=this.value">
+      <span class="weight-val" id="wv${i}">${c.weight}</span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function getCriteria() {
+  return CRITERIA.map((c, i) => ({ name: c.name, weight: parseInt(document.getElementById(`w${i}`).value) }));
+}
+
+async function extractPDF(file) {
+  const ab = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+  let text = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    text += content.items.map(i => i.str).join(' ') + '\n';
+  }
+  return text.trim();
+}
+
+function handleDrag(e, key) { e.preventDefault(); document.getElementById(key === 'resume' ? 'resume-upload-zone' : 'li-upload-zone').classList.add('drag-over'); }
+function removeDrag(key) { document.getElementById(key === 'resume' ? 'resume-upload-zone' : 'li-upload-zone').classList.remove('drag-over'); }
+
+async function handleDrop(e, key) {
+  e.preventDefault(); removeDrag(key);
+  const file = e.dataTransfer.files[0];
+  if (file && file.type === 'application/pdf') await processFile(file, key);
+}
+
+async function handleFile(e, key) {
+  const file = e.target.files[0];
+  if (file) await processFile(file, key);
+}
+
+async function processFile(file, key) {
+  const chipId = key === 'resume' ? 'resume-chip' : 'li-chip';
+  const textId = key === 'resume' ? 'resume-text' : 'linkedin-text';
+  const chip = document.getElementById(chipId);
+
+  chip.style.display = 'block';
+  chip.innerHTML = `<div class="file-chip">📄 ${file.name} <button onclick="clearFile('${key}')">×</button></div><div style="font-size:11px;color:var(--text-tertiary);">Extracting text...</div>`;
+
+  try {
+    const text = await extractPDF(file);
+    pdfData[key] = text;
+    document.getElementById(textId).value = text;
+    chip.innerHTML = `<div class="file-chip">✓ ${file.name} <button onclick="clearFile('${key}')">×</button></div>`;
+  } catch (err) {
+    chip.innerHTML = `<div style="font-size:12px;color:var(--red-bg);">Failed to read PDF. Please paste text instead.</div>`;
+  }
+}
+
+function clearFile(key) {
+  pdfData[key] = null;
+  const chipId = key === 'resume' ? 'resume-chip' : 'li-chip';
+  const textId = key === 'resume' ? 'resume-text' : 'linkedin-text';
+  document.getElementById(chipId).style.display = 'none';
+  document.getElementById(textId).value = '';
+  const inputId = key === 'resume' ? 'resume-file' : 'li-file';
+  document.getElementById(inputId).value = '';
+}
+
+function scoreColor(s) {
+  if (s >= 7.5) return '#1D9E75';
+  if (s >= 5.5) return '#BA7517';
+  return '#A32D2D';
+}
+
+function verdict(s) {
+  if (s >= 8) return { text: 'Strong hire', bg: '#E1F5EE', color: '#0F6E56' };
+  if (s >= 6.5) return { text: 'Potential hire', bg: '#FAEEDA', color: '#854F0B' };
+  if (s >= 5) return { text: 'Borderline', bg: '#FAEEDA', color: '#854F0B' };
+  return { text: 'Pass', bg: '#FCEBEB', color: '#A32D2D' };
+}
+
+function switchTab(e, name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+const loadingMsgs = ['Cross-referencing inputs...', 'Scoring each criterion with evidence...', 'Identifying red flags...', 'Generating interview questions...'];
+let msgTimer;
+
+async function runReview() {
+  const jd = document.getElementById('jd').value.trim();
+  const resume = document.getElementById('resume-text').value.trim();
+  const linkedin = document.getElementById('linkedin-text').value.trim();
+
+  if (!jd || !resume) {
+    showError('Please provide at least a job description and resume (text or PDF).');
+    return;
+  }
+  hideError();
+
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  document.getElementById('loading-bar').classList.add('visible');
+  document.getElementById('loading-msg').classList.add('visible');
+  document.getElementById('results').classList.remove('visible');
+
+  let mi = 0;
+  msgTimer = setInterval(() => {
+    document.getElementById('loading-msg').textContent = loadingMsgs[mi++ % loadingMsgs.length];
+  }, 2200);
+
+  const criteria = getCriteria();
+  const criteriaStr = criteria.map(c => `- ${c.name} (importance: ${c.weight}/10)`).join('\n');
+
+  const prompt = `You are an expert talent evaluator for a senior financial services role. Analyse the candidate below across the given criteria and return ONLY a valid JSON object — no markdown, no preamble, no backticks.
+
+JOB DESCRIPTION:
+${jd}
+
+RESUME:
+${resume}
+
+LINKEDIN:
+${linkedin || '(not provided)'}
+
+EVALUATION CRITERIA (importance weights out of 10):
+${criteriaStr}
+
+Return this exact JSON structure:
+{
+  "overall_score": <number 1-10, one decimal>,
+  "criteria_scores": [
+    { "name": "<criterion name>", "score": <integer 1-10>, "rationale": "<2-3 sentences citing specific evidence from the inputs>" }
+  ],
+  "red_flags": ["<concise, honest flag>"],
+  "interview_questions": ["<specific probing question tailored to gaps>"]
+}
+
+Rules:
+- overall_score must reflect a weighted average of criteria scores using the importance weights provided
+- Cite specific evidence in rationale (company names, titles, achievements, durations) — no generic observations
+- Red flags: 3-5 specific concerns or gaps
+- Interview questions: 7-9 questions, each targeting a specific gap or probe area; phrase as you would actually ask them
+- Be direct and honest — this is for rigorous internal evaluation`;
+
+  try {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const endpoint = isLocal ? 'http://localhost:3000/api/review' : '/api/review';
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+
+    const text = data.content.map(b => b.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    renderResults(result);
+  } catch (err) {
+    showError('Something went wrong: ' + err.message);
+  } finally {
+    clearInterval(msgTimer);
+    btn.disabled = false;
+    document.getElementById('loading-bar').classList.remove('visible');
+    document.getElementById('loading-msg').classList.remove('visible');
+  }
+}
+
+function renderResults(r) {
+  const score = parseFloat(r.overall_score);
+  const color = scoreColor(score);
+  const v = verdict(score);
+
+  document.getElementById('score-big').textContent = score.toFixed(1);
+  document.getElementById('score-big').style.color = color;
+  document.getElementById('score-fill').style.width = (score * 10) + '%';
+  document.getElementById('score-fill').style.background = color;
+
+  const vb = document.getElementById('verdict-badge');
+  vb.textContent = v.text;
+  vb.style.background = v.bg;
+  vb.style.color = v.color;
+
+  // Scorecard
+  const sc = document.getElementById('tab-scorecard');
+  sc.innerHTML = (r.criteria_scores || []).map(cs => {
+    const s = parseInt(cs.score);
+    const c = scoreColor(s);
+    return `<div class="cr-card">
+      <div class="cr-head"><span class="cr-name">${cs.name}</span><span class="cr-score" style="color:${c}">${s}/10</span></div>
+      <div class="cr-track"><div class="cr-fill" style="width:${s*10}%;background:${c}"></div></div>
+      <div class="cr-note">${cs.rationale}</div>
+    </div>`;
+  }).join('');
+
+  // Flags
+  document.getElementById('tab-flags').innerHTML = (r.red_flags || []).map(f =>
+    `<div class="flag-item"><span class="flag-icon">⚑</span><span>${f}</span></div>`
+  ).join('');
+
+  // Questions
+  document.getElementById('tab-questions').innerHTML = `<ol class="q-list">${(r.interview_questions || []).map(q =>
+    `<li class="q-item">${q}</li>`
+  ).join('')}</ol>`;
+
+  document.getElementById('results').classList.add('visible');
+}
+
+function showError(msg) { const e = document.getElementById('error-box'); e.textContent = msg; e.classList.add('visible'); }
+function hideError() { document.getElementById('error-box').classList.remove('visible'); }
+
+buildCriteria();
+</script>
+</body>
+</html>
